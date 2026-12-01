@@ -1,4 +1,6 @@
 import { getDb } from "@/lib/db";
+import { demoMode } from "@/lib/demo";
+import { demoSettings } from "@/lib/demo-data";
 import { DatabaseDownPage } from "@/components/database-down";
 import { ifNoTable } from "@/lib/missing-table";
 import { SettingsForm } from "@/components/settings-form";
@@ -7,8 +9,12 @@ import { SessionsCard } from "@/components/sessions-card";
 import { ScanDuplicates } from "@/components/scan-duplicates";
 import { serverSyncSchedule } from "@/lib/server-schedule";
 
-// Queries the live hevy2garmin Postgres per request — never at build time.
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
+
+// Self-hosted, this reads Postgres per request and renders dynamically. The public
+// demo has no database and serves fixed sample data, so it prerenders as a static
+// page. The connection() call in the component forces the dynamic render off the
+// demo; leaving it out in demo mode lets the page be prerendered at build.
 
 interface PlatformRow {
   platform: string;
@@ -36,9 +42,10 @@ interface SettingsData {
 const EMPTY: SettingsData = { dbConfigured: false, platforms: [], config: [], syncedCount: 0 };
 
 // The user-editable config the Python app persists to app_cache (config.py).
-const CONFIG_KEYS = ["user_profile", "timing", "hr_fusion", "merge_settings", "auto_sync", "sync_window"];
+const CONFIG_KEYS = ["user_profile", "timing", "hr_fusion", "workout_photos", "merge_settings", "auto_sync", "sync_window"];
 
 async function loadSettings(): Promise<SettingsData> {
+  if (demoMode()) return demoSettings();
   let sql: ReturnType<typeof getDb>;
   try {
     sql = getDb();
@@ -130,12 +137,14 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export default async function SettingsPage() {
+  if (!demoMode()) await connection();
   const data = await loadSettings();
   if (data.dbDown) return <DatabaseDownPage title="Settings" />;
   const cfg = (key: string): Record<string, unknown> =>
     data.config.find((c) => c.key === key)?.value ?? {};
   const autoSync = cfg("auto_sync");
   const hrFusion = cfg("hr_fusion");
+  const workoutPhotos = cfg("workout_photos");
   const merge = cfg("merge_settings");
   const profile = cfg("user_profile");
   const timing = cfg("timing");
@@ -214,6 +223,7 @@ export default async function SettingsPage() {
           autoSyncEnabled={Boolean(autoSync.enabled)}
           autoSyncInterval={Number(autoSync.interval_minutes) || 120}
           hrFusionEnabled={hrFusion.enabled == null ? true : Boolean(hrFusion.enabled)}
+          photosEnabled={workoutPhotos.enabled == null ? true : Boolean(workoutPhotos.enabled)}
           mergeWatchStrategy={String(merge.merge_watch_strategy ?? "merge")}
           weightKg={numOrNull(profile.weight_kg)}
           birthYear={numOrNull(profile.birth_year)}

@@ -4,11 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - review/upstream-2026-11-01
-    paths:
-      - ".github/workflows/preview-safety-smoke.yml"
-      - "web/app/api/cron/sync/route.ts"
-      - "web/lib/demo.ts"
+      - review/upstream-2026-12-01
 
 permissions:
   contents: read

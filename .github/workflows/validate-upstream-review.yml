@@ -3,7 +3,7 @@ name: Validate upstream upgrade (isolated)
 on:
   push:
     branches:
-      - review/upstream-2026-11-01
+      - review/upstream-2026-12-01
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
 
       - name: Confirm integrated upstream commit
-        run: git merge-base --is-ancestor aff2865bf8079b03051a235b3fe4eb09fd49b4aa HEAD
+        run: git merge-base --is-ancestor 9eed63ea5c64a7388e43190697e19b8adb137925 HEAD
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

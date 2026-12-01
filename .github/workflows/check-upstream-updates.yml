@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.repository == 'Micker71/hevy2garmin'
     runs-on: ubuntu-latest
     steps:
       - name: Check out fork
