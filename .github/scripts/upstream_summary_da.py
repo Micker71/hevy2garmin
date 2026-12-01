@@ -34,7 +34,9 @@ for line in data:
 
 with open("/tmp/upstream-update-issue.md", "w", encoding="utf-8") as f:
     f.write("# Hevy2Garmin – opdateringer fra originalprojektet\n\n")
-    f.write(f"**{len(data)} nye commits** i originalprojektet, som endnu ikke findes i din fork.\n\n")
+    f.write(
+        f"**{len(data)} nye commits** i originalprojektet, som endnu ikke findes i din fork.\n\n"
+    )
     f.write("## Overblik (automatisk klassificering)\n\n")
     f.writelines(f"- **{title}: {len(entries)}**\n" for title, entries in groups.items())
     f.write(
