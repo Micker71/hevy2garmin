@@ -102,16 +102,17 @@ describe("demo endpoints with no database", () => {
     expect(body.hevyConnected).toBe(true);
   });
 
-  it("the daily cron is a no-op in demo mode", async () => {
-    const req = new Request("https://example.test/api/cron/sync", {
-      headers: { authorization: "Bearer test-secret" },
-    });
-    process.env.CRON_SECRET = "test-secret";
-    const res = await cronGET(req);
-    const body = (await res.json()) as { ok: boolean; mode: string };
-    expect(res.status).toBe(200);
-    expect(body.mode).toBe("demo");
-    delete process.env.CRON_SECRET;
+  it("rejects cron requests in demo mode even with valid credentials", async () => {
+    vi.stubEnv("CRON_SECRET", "test-secret");
+    try {
+      for (const headers of [{ authorization: "Bearer test-secret" }, {}]) {
+        const res = await cronGET(new Request("https://example.test/api/cron/sync", { headers }));
+        expect(res.status).toBe(403);
+        expect(await res.json()).toEqual({ ok: false, error: "Read-only in demo mode" });
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("unmapped-exercises answers empty without calling the Hevy API", async () => {
