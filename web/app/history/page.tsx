@@ -2,10 +2,16 @@ import Link from "next/link";
 import { DatabaseDownPage } from "@/components/database-down";
 import { ifNoTable } from "@/lib/missing-table";
 import { getDb } from "@/lib/db";
+import { demoMode } from "@/lib/demo";
+import { demoHistory } from "@/lib/demo-data";
 import { resyncedLabel } from "@/lib/resynced";
 
-// Queries the live hevy2garmin Postgres per request — never at build time.
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
+
+// Self-hosted, this reads Postgres per request and renders dynamically. The public
+// demo has no database and serves fixed sample data, so it prerenders as a static
+// page. The connection() call in the component forces the dynamic render off the
+// demo; leaving it out in demo mode lets the page be prerendered at build.
 
 interface HistoryRow {
   hevy_id: string;
@@ -31,6 +37,7 @@ const EMPTY: HistoryData = { dbConfigured: false, total: 0, rows: [] };
 const LIMIT = 100;
 
 async function loadHistory(): Promise<HistoryData> {
+  if (demoMode()) return demoHistory();
   let sql: ReturnType<typeof getDb>;
   try {
     sql = getDb();
@@ -124,6 +131,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export default async function HistoryPage() {
+  if (!demoMode()) await connection();
   const data = await loadHistory();
   if (data.dbDown) return <DatabaseDownPage title="Sync history" />;
 

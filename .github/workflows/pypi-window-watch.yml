@@ -4,12 +4,10 @@ name: PyPI deprecation window watch
 # and the PyPI description. The removal half cannot happen before that date without breaking the
 # promise, and it should not depend on anyone remembering it afterwards either. This job says so
 # on the issue once the date has passed, and then stops.
-#
-# Same shape as hevy-spec-watch.yml (#524), which keeps the equivalent promise on #237.
 
 on:
   schedule:
-    - cron: "23 6 * * 1"   # Mondays 06:23 UTC, six minutes after the spec watch
+    - cron: "23 6 * * 1"   # Mondays 06:23 UTC
   workflow_dispatch:
     inputs:
       dry_run:
@@ -30,6 +28,9 @@ env:
 
 jobs:
   watch:
+    # Maintainer-only reminder. Skip forks, which have no upstream issue to read
+    # and may have issues disabled (hevy2garmin#771).
+    if: github.repository == 'drkostas/hevy2garmin'
     runs-on: ubuntu-latest
     steps:
       - name: Has the window closed
