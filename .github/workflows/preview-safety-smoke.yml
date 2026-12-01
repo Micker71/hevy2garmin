@@ -5,10 +5,6 @@ on:
   push:
     branches:
       - review/upstream-2026-12-01
-    paths:
-      - ".github/workflows/preview-safety-smoke.yml"
-      - "web/app/api/cron/sync/route.ts"
-      - "web/lib/demo.ts"
 
 permissions:
   contents: read
