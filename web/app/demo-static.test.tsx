@@ -105,7 +105,7 @@ describe("demo endpoints with no database", () => {
   it("rejects cron requests in demo mode even with valid credentials", async () => {
     vi.stubEnv("CRON_SECRET", "test-secret");
     try {
-      for (const headers of [{ authorization: "Bearer test-secret" }, {}]) {
+      for (const headers of [new Headers({ authorization: "Bearer test-secret" }), new Headers()]) {
         const res = await cronGET(new Request("https://example.test/api/cron/sync", { headers }));
         expect(res.status).toBe(403);
         expect(await res.json()).toEqual({ ok: false, error: "Read-only in demo mode" });
